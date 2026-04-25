@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дыхание по квадрату</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0d1b2a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .container {
+            text-align: center;
+            color: #e0e0e0;
+        }
+        .circle {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, #1b3a5c, #0d1b2a);
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 40px rgba(60,120,200,0.3);
+        }
+        .phase-text {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+        }
+        .timer {
+            font-size: 4rem;
+            font-weight: 200;
+            margin: 10px 0;
+        }
+        button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #e0e0e0;
+            padding: 15px 40px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="circle" id="circle">
+        <div>
+            <div class="phase-text" id="phase">ВДОХ</div>
+            <div class="timer" id="timer">4</div>
+        </div>
+    </div>
+    <div>
+        <button onclick="startBreathing()">▶ Старт</button>
+        <button onclick="resetBreathing()">⟲ Сброс</button>
+    </div>
+</div>
+
+<script>
+    let interval;
+    const phases = [
+        { name: 'ВДОХ', duration: 4, scale: 1.4, color: 'rgba(100,200,255,0.6)' },
+        { name: 'ЗАДЕРЖКА', duration: 4, scale: 1.4, color: 'rgba(255,200,100,0.6)' },
+        { name: 'ВЫДОХ', duration: 6, scale: 1.0, color: 'rgba(200,150,255,0.6)' },
+        { name: 'ЗАДЕРЖКА', duration: 2, scale: 1.0, color: 'rgba(255,200,100,0.6)' }
+    ];
+    let currentPhase = 0;
+    let timeLeft = phases[0].duration;
+
+    function updateDisplay() {
+        const phase = phases[currentPhase];
+        document.getElementById('phase').textContent = phase.name;
+        document.getElementById('timer').textContent = timeLeft;
+        const circle = document.getElementById('circle');
+        circle.style.transform = `scale(${phase.scale})`;
+        circle.style.boxShadow = `0 0 60px ${phase.color}`;
+    }
+
+    function startBreathing() {
+        if (interval) clearInterval(interval);
+        currentPhase = 0;
+        timeLeft = phases[0].duration;
+        updateDisplay();
+        interval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft < 0) {
+                currentPhase = (currentPhase + 1) % phases.length;
+                timeLeft = phases[currentPhase].duration;
+            }
+            updateDisplay();
+        }, 1000);
+    }
+
+    function resetBreathing() {
+        if (interval) clearInterval(interval);
+        currentPhase = 0;
+        timeLeft = phases[0].duration;
+        const circle = document.getElementById('circle');
+        circle.style.transform = 'scale(1.0)';
+        circle.style.boxShadow = '0 0 40px rgba(60,120,200,0.3)';
+        document.getElementById('phase').textContent = 'ГОТОВ';
+        document.getElementById('timer').textContent = '—';
+    }
+
+    updateDisplay();
+</script>
+</body>
+</html>
